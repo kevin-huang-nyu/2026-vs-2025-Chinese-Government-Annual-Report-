@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2025 vs 2026 政府工作报告对比分析</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    background: #f5f6fa;
+    color: #2c3e50;
+    line-height: 1.6;
+    padding: 24px 16px;
+  }
+
+  .container { max-width: 1260px; margin: 0 auto; }
+
+  .header {
+    text-align: center;
+    margin-bottom: 32px;
+    padding: 32px 20px;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    border-radius: 16px;
+    color: #fff;
+  }
+  .header h1 { font-size: 26px; font-weight: 700; letter-spacing: 2px; margin-bottom: 8px; }
+  .header p { font-size: 14px; opacity: 0.75; }
+  .header .stats { display: flex; justify-content: center; gap: 24px; margin-top: 16px; font-size: 13px; opacity: 0.85; }
+  .header .stats b { color: #e74c3c; }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+  .filters .label { font-size: 13px; color: #7f8c8d; font-weight: 600; margin-right: 4px; }
+
+  .filter-btn {
+    padding: 4px 14px;
+    border-radius: 20px;
+    border: 1.5px solid #d5d8dc;
+    background: #fff;
+    color: #5d6d7e;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .filter-btn:hover { border-color: #95a5a6; }
+  .filter-btn.active { color: #fff; }
+
+  .sector-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    color: #fff;
+  }
+  .sector-header .title { font-size: 18px; font-weight: 700; }
+  .sector-header .count {
+    font-size: 12px;
+    background: rgba(255,255,255,0.2);
+    padding: 2px 10px;
+    border-radius: 20px;
+  }
+
+  .table-wrap { overflow-x: auto; margin-bottom: 32px; }
+
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 4px;
+    font-size: 13px;
+  }
+
+  th {
+    text-align: left;
+    padding: 8px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #7f8c8d;
+    border-bottom: 2px solid #ecf0f1;
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+    background: #f5f6fa;
+    z-index: 1;
+  }
+  th.wide { min-width: 200px; }
+  th.mid { min-width: 160px; }
+
+  td {
+    padding: 8px 10px;
+    vertical-align: top;
+    border-bottom: 1px solid rgba(0,0,0,0.04);
+  }
+
+  .id-cell { font-weight: 700; text-align: center; width: 36px; }
+
+  .type-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .dir-label { font-weight: 700; font-size: 12px; white-space: nowrap; }
+
+  .change-title { font-weight: 600; }
+  .y2025-text { color: #5d6d7e; font-size: 12px; }
+  .y2026-text { color: #2c3e50; font-size: 12px; font-weight: 500; }
+
+  .importance-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .legend {
+    margin-top: 20px;
+    padding: 16px;
+    background: #fff;
+    border-radius: 10px;
+    font-size: 12px;
+    color: #7f8c8d;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .legend b { margin-right: 4px; }
+
+  .footer { font-size: 11px; color: #bdc3c7; text-align: center; margin-top: 16px; }
+
+  .empty {
+    text-align: center;
+    padding: 48px;
+    color: #95a5a6;
+    font-size: 15px;
+  }
+
+  .sector-block { display: block; }
+  .sector-block.hidden { display: none; }
+  tr.hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>2025 vs 2026 政府工作报告对比分析</h1>
+    <p>聚焦：制造业与供应链 · 对外开放 · 科技与新兴产业 · 就业与人才 · 消费与内需</p>
+    <div class="stats">
+      <span>共 <b style="color:#fff">44</b> 项变化</span>
+      <span>其中 <b>20</b> 项标记为重要</span>
+    </div>
+  </div>
+
+  <!-- Filters: Sector -->
+  <div class="filters" id="sectorFilters">
+    <span class="label">板块：</span>
+    <button class="filter-btn active" data-sector="all" style="border-color:#34495e;background:#34495e" onclick="filterSector('all')">全部</button>
+    <button class="filter-btn" data-sector="s1" data-color="#1a5276" onclick="filterSector('s1')">制造业与供应链</button>
+    <button class="filter-btn" data-sector="s2" data-color="#117a65" onclick="filterSector('s2')">对外开放与贸易</button>
+    <button class="filter-btn" data-sector="s3" data-color="#6c3483" onclick="filterSector('s3')">科技与新兴产业</button>
+    <button class="filter-btn" data-sector="s4" data-color="#b9770e" onclick="filterSector('s4')">就业与人才</button>
+    <button class="filter-btn" data-sector="s5" data-color="#922b21" onclick="filterSector('s5')">消费与内需</button>
+  </div>
+
+  <!-- Filters: Type -->
+  <div class="filters" id="typeFilters">
+    <span class="label">维度：</span>
+    <button class="filter-btn active" data-type="all" style="border-color:#34495e;background:#34495e" onclick="filterType('all')">全部</button>
+    <button class="filter-btn" data-type="措辞升降级" onclick="filterType('措辞升降级')">⇅ 措辞升降级</button>
+    <button class="filter-btn" data-type="排序变化" onclick="filterType('排序变化')">⇕ 排序变化</button>
+    <button class="filter-btn" data-type="新增提法" onclick="filterType('新增提法')">✦ 新增提法</button>
+    <button class="filter-btn" data-type="消失提法" onclick="filterType('消失提法')">✕ 消失提法</button>
+    <button class="filter-btn" data-type="量化指标" onclick="filterType('量化指标')"># 量化指标</button>
+  </div>
+
+  <!-- Filters: Importance -->
+  <div class="filters" id="impFilters" style="margin-bottom:28px">
+    <span class="label">重要性：</span>
+    <button class="filter-btn active" data-imp="all" style="border-color:#34495e;background:#34495e" onclick="filterImp('all')">全部</button>
+    <button class="filter-btn" data-imp="重要" data-color="#c0392b" onclick="filterImp('重要')">● 重要</button>
+    <button class="filter-btn" data-imp="一般" data-color="#b9770e" onclick="filterImp('一般')">◐ 一般</button>
+    <button class="filter-btn" data-imp="不重要" data-color="#7f8c8d" onclick="filterImp('不重要')">○ 不重要</button>
+  </div>
+
+  <!-- S1: 制造业与供应链 -->
+  <div class="sector-block" data-sector-id="s1">
+    <div class="sector-header" style="background:#1a5276">
+      <span class="title">制造业与供应链</span>
+      <span class="count" id="count-s1">13 项</span>
+    </div>
+    <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>#</th><th>维度</th><th>方向</th><th class="mid">变化点</th><th class="wide">2025年表述</th><th class="wide">2026年表述</th><th>重要性</th>
+      </tr></thead>
+      <tbody id="tbody-s1">
+        <tr data-type="措辞升降级" data-imp="重要" style="background:#eaf2f8">
+          <td class="id-cell" style="color:#1a5276">1</td>
+          <td><span class="type-badge" style="background:#e8daef">⇅ 措辞升降级</span></td>
+          <td><span class="dir-label" style="color:#1e8449">↑ 升级</span></td>
+          <td class="change-title">"智慧供应链"新增表述</td>
+          <td class="y2025-text">制造业数字化转型</td>
+          <td class="y2026-text">拓展智能制造，新建设一批智能工厂和智慧供应链</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fdedec;color:#c0392b;border:1.5px solid #e74c3c">● 重要</span></td>
+        </tr>
+        <tr data-type="措辞升降级" data-imp="重要" style="background:#eaf2f8">
+          <td class="id-cell" style="color:#1a5276">2</td>
+          <td><span class="type-badge" style="background:#e8daef">⇅ 措辞升降级</span></td>
+          <td><span class="dir-label" style="color:#1e8449">↑ 升级</span></td>
+          <td class="change-title">设备更新从政策倡导→专项拨款</td>
+          <td class="y2025-text">深入实施制造业重大技术改造升级和大规模设备更新工程</td>
+          <td class="y2026-text">安排2000亿元超长期特别国债资金支持大规模设备更新</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fdedec;color:#c0392b;border:1.5px solid #e74c3c">● 重要</span></td>
+        </tr>
+        <tr data-type="措辞升降级" data-imp="一般" style="background:#eaf2f8">
+          <td class="id-cell" style="color:#1a5276">3</td>
+          <td><span class="type-badge" style="background:#e8daef">⇅ 措辞升降级</span></td>
+          <td><span class="dir-label" style="color:#1e8449">↑ 升级</span></td>
+          <td class="change-title">"内卷式竞争"整治手段具体化</td>
+          <td class="y2025-text">综合整治"内卷式"竞争</td>
+          <td class="y2026-text">综合运用产能调控、标准引领、价格执法、质量监管等手段，深入整治</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fef9e7;color:#b9770e;border:1.5px solid #f1c40f">◐ 一般</span></td>
+        </tr>
+        <tr data-type="排序变化" data-imp="重要" style="background:#eaf2f8">
+          <td class="id-cell" style="color:#1a5276">4</td>
+          <td><span class="type-badge" style="background:#d5f5e3">⇕ 排序变化</span></td>
+          <td><span class="dir-label" style="color:#1e8449">↑ 升级</span></td>
+          <td class="change-title">"建设强大国内市场"升为十大任务之首</td>
+          <td class="y2025-text">大力提振消费、提高投资效益，全方位扩大国内需求（第一项）</td>
+          <td class="y2026-text">着力建设强大国内市场（第一项，定位升级）</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fdedec;color:#c0392b;border:1.5px solid #e74c3c">● 重要</span></td>
+        </tr>
+        <tr data-type="排序变化" data-imp="重要" style="background:#eaf2f8">
+          <td class="id-cell" style="color:#1a5276">5</td>
+          <td><span class="type-badge" style="background:#d5f5e3">⇕ 排序变化</span></td>
+          <td><span class="dir-label" style="color:#1e8449">↑ 升级</span></td>
+          <td class="change-title">科技自立自强独立成章</td>
+          <td class="y2025-text">科教兴国战略下的一个小节</td>
+          <td class="y2026-text">独立第三项"加快高水平科技自立自强"</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fdedec;color:#c0392b;border:1.5px solid #e74c3c">● 重要</span></td>
+        </tr>
+        <tr data-type="新增提法" data-imp="一般" style="background:#eaf2f8">
+          <td class="id-cell" style="color:#1a5276">6</td>
+          <td><span class="type-badge" style="background:#fdebd0">✦ 新增提法</span></td>
+          <td><span class="dir-label" style="color:#2471a3">★ 新增</span></td>
+          <td class="change-title">"脑机接口"首次列入未来产业</td>
+          <td class="y2025-text">培育生物制造、量子科技、具身智能、6G等</td>
+          <td class="y2026-text">新增：未来能源、脑机接口</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fef9e7;color:#b9770e;border:1.5px solid #f1c40f">◐ 一般</span></td>
+        </tr>
+        <tr data-type="新增提法" data-imp="重要" style="background:#eaf2f8">
+          <td class="id-cell" style="color:#1a5276">7</td>
+          <td><span class="type-badge" style="background:#fdebd0">✦ 新增提法</span></td>
+          <td><span class="dir-label" style="color:#2471a3">★ 新增</span></td>
+          <td class="change-title">"智能经济新形态"单独成段</td>
+          <td class="y2025-text">持续推进"人工智能＋"行动（一句话）</td>
+          <td class="y2026-text">打造智能经济新形态（完整段落：智能体、智算集群、算电协同等）</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fdedec;color:#c0392b;border:1.5px solid #e74c3c">● 重要</span></td>
+        </tr>
+        <tr data-type="新增提法" data-imp="重要" style="background:#eaf2f8">
+          <td class="id-cell" style="color:#1a5276">8</td>
+          <td><span class="type-badge" style="background:#fdebd0">✦ 新增提法</span></td>
+          <td><span class="dir-label" style="color:#2471a3">★ 新增</span></td>
+          <td class="change-title">新型政策性金融工具8000亿</td>
+          <td class="y2025-text">无此概念</td>
+          <td class="y2026-text">发行新型政策性金融工具8000亿元，带动更多社会资本参与投资</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fdedec;color:#c0392b;border:1.5px solid #e74c3c">● 重要</span></td>
+        </tr>
+        <tr data-type="消失提法" data-imp="不重要" style="background:#eaf2f8">
+          <td class="id-cell" style="color:#1a5276">9</td>
+          <td><span class="type-badge" style="background:#fadbd8">✕ 消失提法</span></td>
+          <td><span class="dir-label" style="color:#7f8c8d">— 消失</span></td>
+          <td class="change-title">"瞪羚企业"消失</td>
+          <td class="y2025-text">支持独角兽企业、瞪羚企业发展</td>
+          <td class="y2026-text">培育独角兽企业（瞪羚不再提及）</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#f2f3f4;color:#7f8c8d;border:1.5px solid #bdc3c7">○ 不重要</span></td>
+        </tr>
+        <tr data-type="消失提法" data-imp="不重要" style="background:#eaf2f8">
+          <td class="id-cell" style="color:#1a5276">10</td>
+          <td><span class="type-badge" style="background:#fadbd8">✕ 消失提法</span></td>
+          <td><span class="dir-label" style="color:#7f8c8d">— 消失</span></td>
+          <td class="change-title">"增品种、提品质、创品牌"消失</td>
+          <td class="y2025-text">深入推进制造业"增品种、提品质、创品牌"</td>
+          <td class="y2026-text">支持企业提供更加优质、更具特色的产品（泛化表述）</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#f2f3f4;color:#7f8c8d;border:1.5px solid #bdc3c7">○ 不重要</span></td>
+        </tr>
+        <tr data-type="量化指标" data-imp="一般" style="background:#eaf2f8">
+          <td class="id-cell" style="color:#1a5276">11</td>
+          <td><span class="type-badge" style="background:#d6eaf8"># 量化指标</span></td>
+          <td><span class="dir-label" style="color:#1e8449">↑ 升级</span></td>
+          <td class="change-title">中央预算内投资 +200亿</td>
+          <td class="y2025-text">7350亿元</td>
+          <td class="y2026-text">7550亿元</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fef9e7;color:#b9770e;border:1.5px solid #f1c40f">◐ 一般</span></td>
+        </tr>
+        <tr data-type="量化指标" data-imp="一般" style="background:#eaf2f8">
+          <td class="id-cell" style="color:#1a5276">12</td>
+          <td><span class="type-badge" style="background:#d6eaf8"># 量化指标</span></td>
+          <td><span class="dir-label" style="color:#b9770e">◆ 调整</span></td>
+          <td class="change-title">以旧换新资金结构调整</td>
+          <td class="y2025-text">3000亿元（以旧换新）</td>
+          <td class="y2026-text">2500亿元 + 1000亿元（财政金融协同促内需专项）</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fef9e7;color:#b9770e;border:1.5px solid #f1c40f">◐ 一般</span></td>
+        </tr>
+        <tr data-type="量化指标" data-imp="一般" style="background:#eaf2f8">
+          <td class="id-cell" style="color:#1a5276">13</td>
+          <td><span class="type-badge" style="background:#d6eaf8"># 量化指标</span></td>
+          <td><span class="dir-label" style="color:#c0392b">↓ 降级</span></td>
+          <td class="change-title">银行补充资本国债缩减</td>
+          <td class="y2025-text">特别国债5000亿元</td>
+          <td class="y2026-text">特别国债3000亿元（-2000亿）</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fef9e7;color:#b9770e;border:1.5px solid #f1c40f">◐ 一般</span></td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <!-- S2: 对外开放与贸易 -->
+  <div class="sector-block" data-sector-id="s2">
+    <div class="sector-header" style="background:#117a65">
+      <span class="title">对外开放与贸易</span>
+      <span class="count" id="count-s2">8 项</span>
+    </div>
+    <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>#</th><th>维度</th><th>方向</th><th class="mid">变化点</th><th class="wide">2025年表述</th><th class="wide">2026年表述</th><th>重要性</th>
+      </tr></thead>
+      <tbody id="tbody-s2">
+        <tr data-type="措辞升降级" data-imp="重要" style="background:#e8f6f3">
+          <td class="id-cell" style="color:#117a65">14</td>
+          <td><span class="type-badge" style="background:#e8daef">⇅ 措辞升降级</span></td>
+          <td><span class="dir-label" style="color:#c0392b">↓ 降级</span></td>
+          <td class="change-title">外贸紧迫感降低</td>
+          <td class="y2025-text">扩大高水平对外开放，积极稳外贸稳外资</td>
+          <td class="y2026-text">进一步扩大高水平对外开放（"积极"消失）</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fdedec;color:#c0392b;border:1.5px solid #e74c3c">● 重要</span></td>
+        </tr>
+        <tr data-type="措辞升降级" data-imp="重要" style="background:#e8f6f3">
+          <td class="id-cell" style="color:#117a65">15</td>
+          <td><span class="type-badge" style="background:#e8daef">⇅ 措辞升降级</span></td>
+          <td><span class="dir-label" style="color:#c0392b">↓ 降级</span></td>
+          <td class="change-title">"单边开放"表述弱化</td>
+          <td class="y2025-text">有序扩大自主开放和单边开放</td>
+          <td class="y2026-text">积极扩大自主开放（"单边开放"消失）</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fdedec;color:#c0392b;border:1.5px solid #e74c3c">● 重要</span></td>
+        </tr>
+        <tr data-type="措辞升降级" data-imp="重要" style="background:#e8f6f3">
+          <td class="id-cell" style="color:#117a65">16</td>
+          <td><span class="type-badge" style="background:#e8daef">⇅ 措辞升降级</span></td>
+          <td><span class="dir-label" style="color:#b9770e">◆ 调整</span></td>
+          <td class="change-title">产业链跨境布局加限定</td>
+          <td class="y2025-text">优化产业链供应链国际合作布局</td>
+          <td class="y2026-text">引导产业链供应链合理有序跨境布局</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fdedec;color:#c0392b;border:1.5px solid #e74c3c">● 重要</span></td>
+        </tr>
+        <tr data-type="新增提法" data-imp="一般" style="background:#e8f6f3">
+          <td class="id-cell" style="color:#117a65">17</td>
+          <td><span class="type-badge" style="background:#fdebd0">✦ 新增提法</span></td>
+          <td><span class="dir-label" style="color:#2471a3">★ 新增</span></td>
+          <td class="change-title">"购在中国"品牌</td>
+          <td class="y2025-text">无</td>
+          <td class="y2026-text">优化入境消费环境，打造"购在中国"品牌</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fef9e7;color:#b9770e;border:1.5px solid #f1c40f">◐ 一般</span></td>
+        </tr>
+        <tr data-type="新增提法" data-imp="一般" style="background:#e8f6f3">
+          <td class="id-cell" style="color:#117a65">18</td>
+          <td><span class="type-badge" style="background:#fdebd0">✦ 新增提法</span></td>
+          <td><span class="dir-label" style="color:#2471a3">★ 新增</span></td>
+          <td class="change-title">"贸易投资一体化"与"内外贸一体化"并列</td>
+          <td class="y2025-text">仅提内外贸一体化</td>
+          <td class="y2026-text">推进贸易投资一体化、内外贸一体化发展</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fef9e7;color:#b9770e;border:1.5px solid #f1c40f">◐ 一般</span></td>
+        </tr>
+        <tr data-type="新增提法" data-imp="重要" style="background:#e8f6f3">
+          <td class="id-cell" style="color:#117a65">19</td>
+          <td><span class="type-badge" style="background:#fdebd0">✦ 新增提法</span></td>
+          <td><span class="dir-label" style="color:#2471a3">★ 新增</span></td>
+          <td class="change-title">人民币跨境使用写入外贸</td>
+          <td class="y2025-text">外贸段落未提及</td>
+          <td class="y2026-text">加大信贷、信保支持，扩大人民币跨境使用</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fdedec;color:#c0392b;border:1.5px solid #e74c3c">● 重要</span></td>
+        </tr>
+        <tr data-type="消失提法" data-imp="一般" style="background:#e8f6f3">
+          <td class="id-cell" style="color:#117a65">20</td>
+          <td><span class="type-badge" style="background:#fadbd8">✕ 消失提法</span></td>
+          <td><span class="dir-label" style="color:#7f8c8d">— 消失</span></td>
+          <td class="change-title">"市场化法治化国际化一流营商环境"完整表述消失</td>
+          <td class="y2025-text">持续营造市场化、法治化、国际化一流营商环境</td>
+          <td class="y2026-text">分散在各处，不再独立宣示</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fef9e7;color:#b9770e;border:1.5px solid #f1c40f">◐ 一般</span></td>
+        </tr>
+        <tr data-type="消失提法" data-imp="不重要" style="background:#e8f6f3">
+          <td class="id-cell" style="color:#117a65">21</td>
+          <td><span class="type-badge" style="background:#fadbd8">✕ 消失提法</span></td>
+          <td><span class="dir-label" style="color:#7f8c8d">— 消失</span></td>
+          <td class="change-title">五大展会名称不再逐一列举</td>
+          <td class="y2025-text">进博会、广交会、服贸会、数贸会、消博会</td>
+          <td class="y2026-text">不再点名具体展会</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#f2f3f4;color:#7f8c8d;border:1.5px solid #bdc3c7">○ 不重要</span></td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <!-- S3: 科技与新兴产业 -->
+  <div class="sector-block" data-sector-id="s3">
+    <div class="sector-header" style="background:#6c3483">
+      <span class="title">科技与新兴产业</span>
+      <span class="count" id="count-s3">7 项</span>
+    </div>
+    <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>#</th><th>维度</th><th>方向</th><th class="mid">变化点</th><th class="wide">2025年表述</th><th class="wide">2026年表述</th><th>重要性</th>
+      </tr></thead>
+      <tbody id="tbody-s3">
+        <tr data-type="措辞升降级" data-imp="重要" style="background:#f4ecf7">
+          <td class="id-cell" style="color:#6c3483">22</td>
+          <td><span class="type-badge" style="background:#e8daef">⇅ 措辞升降级</span></td>
+          <td><span class="dir-label" style="color:#1e8449">↑ 升级</span></td>
+          <td class="change-title">AI定位从"行动"→"新形态"</td>
+          <td class="y2025-text">持续推进"人工智能＋"行动</td>
+          <td class="y2026-text">打造智能经济新形态（篇幅扩大约3倍）</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fdedec;color:#c0392b;border:1.5px solid #e74c3c">● 重要</span></td>
+        </tr>
+        <tr data-type="措辞升降级" data-imp="一般" style="background:#f4ecf7">
+          <td class="id-cell" style="color:#6c3483">23</td>
+          <td><span class="type-badge" style="background:#e8daef">⇅ 措辞升降级</span></td>
+          <td><span class="dir-label" style="color:#1e8449">↑ 升级</span></td>
+          <td class="change-title">耐心资本指向政府引导基金</td>
+          <td class="y2025-text">壮大耐心资本（泛指）</td>
+          <td class="y2026-text">政府投资基金要带头做耐心资本</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fef9e7;color:#b9770e;border:1.5px solid #f1c40f">◐ 一般</span></td>
+        </tr>
+        <tr data-type="新增提法" data-imp="重要" style="background:#f4ecf7">
+          <td class="id-cell" style="color:#6c3483">24</td>
+          <td><span class="type-badge" style="background:#fdebd0">✦ 新增提法</span></td>
+          <td><span class="dir-label" style="color:#2471a3">★ 新增</span></td>
+          <td class="change-title">"智能体"首次出现</td>
+          <td class="y2025-text">无</td>
+          <td class="y2026-text">促进新一代智能终端和智能体加快推广</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fdedec;color:#c0392b;border:1.5px solid #e74c3c">● 重要</span></td>
+        </tr>
+        <tr data-type="新增提法" data-imp="一般" style="background:#f4ecf7">
+          <td class="id-cell" style="color:#6c3483">25</td>
+          <td><span class="type-badge" style="background:#fdebd0">✦ 新增提法</span></td>
+          <td><span class="dir-label" style="color:#2471a3">★ 新增</span></td>
+          <td class="change-title">"算电协同"首次出现</td>
+          <td class="y2025-text">无</td>
+          <td class="y2026-text">实施超大规模智算集群、算电协同等新基建工程</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fef9e7;color:#b9770e;border:1.5px solid #f1c40f">◐ 一般</span></td>
+        </tr>
+        <tr data-type="新增提法" data-imp="一般" style="background:#f4ecf7">
+          <td class="id-cell" style="color:#6c3483">26</td>
+          <td><span class="type-badge" style="background:#fdebd0">✦ 新增提法</span></td>
+          <td><span class="dir-label" style="color:#2471a3">★ 新增</span></td>
+          <td class="change-title">"人工智能治理"首次写入</td>
+          <td class="y2025-text">无</td>
+          <td class="y2026-text">完善人工智能治理</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fef9e7;color:#b9770e;border:1.5px solid #f1c40f">◐ 一般</span></td>
+        </tr>
+        <tr data-type="新增提法" data-imp="重要" style="background:#f4ecf7">
+          <td class="id-cell" style="color:#6c3483">27</td>
+          <td><span class="type-badge" style="background:#fdebd0">✦ 新增提法</span></td>
+          <td><span class="dir-label" style="color:#2471a3">★ 新增</span></td>
+          <td class="change-title">科技型企业上市"绿色通道"制度化</td>
+          <td class="y2025-text">无</td>
+          <td class="y2026-text">常态化实施上市融资、并购重组"绿色通道"机制</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fdedec;color:#c0392b;border:1.5px solid #e74c3c">● 重要</span></td>
+        </tr>
+        <tr data-type="排序变化" data-imp="一般" style="background:#f4ecf7">
+          <td class="id-cell" style="color:#6c3483">28</td>
+          <td><span class="type-badge" style="background:#d5f5e3">⇕ 排序变化</span></td>
+          <td><span class="dir-label" style="color:#b9770e">◆ 调整</span></td>
+          <td class="change-title">教育合并入科技板块</td>
+          <td class="y2025-text">教育、科技、人才分列三个小节</td>
+          <td class="y2026-text">合并为"一体推进教育科技人才发展"</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fef9e7;color:#b9770e;border:1.5px solid #f1c40f">◐ 一般</span></td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <!-- S4: 就业与人才 -->
+  <div class="sector-block" data-sector-id="s4">
+    <div class="sector-header" style="background:#b9770e">
+      <span class="title">就业与人才</span>
+      <span class="count" id="count-s4">7 项</span>
+    </div>
+    <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>#</th><th>维度</th><th>方向</th><th class="mid">变化点</th><th class="wide">2025年表述</th><th class="wide">2026年表述</th><th>重要性</th>
+      </tr></thead>
+      <tbody id="tbody-s4">
+        <tr data-type="措辞升降级" data-imp="重要" style="background:#fef5e7">
+          <td class="id-cell" style="color:#b9770e">29</td>
+          <td><span class="type-badge" style="background:#e8daef">⇅ 措辞升降级</span></td>
+          <td><span class="dir-label" style="color:#1e8449">↑ 升级</span></td>
+          <td class="change-title">就业定位从"稳定"→"高质量充分"</td>
+          <td class="y2025-text">更大力度稳定和扩大就业</td>
+          <td class="y2026-text">促进高质量充分就业</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fdedec;color:#c0392b;border:1.5px solid #e74c3c">● 重要</span></td>
+        </tr>
+        <tr data-type="新增提法" data-imp="重要" style="background:#fef5e7">
+          <td class="id-cell" style="color:#b9770e">30</td>
+          <td><span class="type-badge" style="background:#fdebd0">✦ 新增提法</span></td>
+          <td><span class="dir-label" style="color:#2471a3">★ 新增</span></td>
+          <td class="change-title">AI对就业影响首次纳入政策</td>
+          <td class="y2025-text">无</td>
+          <td class="y2026-text">完善适应人工智能技术发展促进就业创业的措施</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fdedec;color:#c0392b;border:1.5px solid #e74c3c">● 重要</span></td>
+        </tr>
+        <tr data-type="措辞升降级" data-imp="重要" style="background:#fef5e7">
+          <td class="id-cell" style="color:#b9770e">31</td>
+          <td><span class="type-badge" style="background:#e8daef">⇅ 措辞升降级</span></td>
+          <td><span class="dir-label" style="color:#1e8449">↑ 升级</span></td>
+          <td class="change-title">"投资于人"从概念→财政落实</td>
+          <td class="y2025-text">推动更多资金资源"投资于人"（首次提出）</td>
+          <td class="y2026-text">更加注重支持提振消费、投资于人、保障民生（写入财政支出方向）</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fdedec;color:#c0392b;border:1.5px solid #e74c3c">● 重要</span></td>
+        </tr>
+        <tr data-type="新增提法" data-imp="一般" style="background:#fef5e7">
+          <td class="id-cell" style="color:#b9770e">32</td>
+          <td><span class="type-badge" style="background:#fdebd0">✦ 新增提法</span></td>
+          <td><span class="dir-label" style="color:#2471a3">★ 新增</span></td>
+          <td class="change-title">"就业友好型发展方式"首次出现</td>
+          <td class="y2025-text">无</td>
+          <td class="y2026-text">构建就业友好型发展方式</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fef9e7;color:#b9770e;border:1.5px solid #f1c40f">◐ 一般</span></td>
+        </tr>
+        <tr data-type="新增提法" data-imp="重要" style="background:#fef5e7">
+          <td class="id-cell" style="color:#b9770e">33</td>
+          <td><span class="type-badge" style="background:#fdebd0">✦ 新增提法</span></td>
+          <td><span class="dir-label" style="color:#2471a3">★ 新增</span></td>
+          <td class="change-title">AI就业适应措施首提</td>
+          <td class="y2025-text">无</td>
+          <td class="y2026-text">完善适应人工智能技术发展促进就业创业的措施</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fdedec;color:#c0392b;border:1.5px solid #e74c3c">● 重要</span></td>
+        </tr>
+        <tr data-type="新增提法" data-imp="一般" style="background:#fef5e7">
+          <td class="id-cell" style="color:#b9770e">34</td>
+          <td><span class="type-badge" style="background:#fdebd0">✦ 新增提法</span></td>
+          <td><span class="dir-label" style="color:#2471a3">★ 新增</span></td>
+          <td class="change-title">"卓越工程师、大国工匠、高技能人才"并列培养</td>
+          <td class="y2025-text">分散表述</td>
+          <td class="y2026-text">推进卓越工程师、大国工匠、高技能人才培养（并列提出）</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fef9e7;color:#b9770e;border:1.5px solid #f1c40f">◐ 一般</span></td>
+        </tr>
+        <tr data-type="消失提法" data-imp="一般" style="background:#fef5e7">
+          <td class="id-cell" style="color:#b9770e">35</td>
+          <td><span class="type-badge" style="background:#fadbd8">✕ 消失提法</span></td>
+          <td><span class="dir-label" style="color:#7f8c8d">— 消失</span></td>
+          <td class="change-title">"技能导向薪酬分配制度"消失</td>
+          <td class="y2025-text">加快构建技能导向的薪酬分配制度，让多劳者多得、技高者多得、创新者多得</td>
+          <td class="y2026-text">不再出现</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fef9e7;color:#b9770e;border:1.5px solid #f1c40f">◐ 一般</span></td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <!-- S5: 消费与内需 -->
+  <div class="sector-block" data-sector-id="s5">
+    <div class="sector-header" style="background:#922b21">
+      <span class="title">消费与内需</span>
+      <span class="count" id="count-s5">9 项</span>
+    </div>
+    <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>#</th><th>维度</th><th>方向</th><th class="mid">变化点</th><th class="wide">2025年表述</th><th class="wide">2026年表述</th><th>重要性</th>
+      </tr></thead>
+      <tbody id="tbody-s5">
+        <tr data-type="措辞升降级" data-imp="一般" style="background:#fdedec">
+          <td class="id-cell" style="color:#922b21">36</td>
+          <td><span class="type-badge" style="background:#e8daef">⇅ 措辞升降级</span></td>
+          <td><span class="dir-label" style="color:#b9770e">◆ 调整</span></td>
+          <td class="change-title">消费专项行动加"深入"</td>
+          <td class="y2025-text">实施提振消费专项行动</td>
+          <td class="y2026-text">深入实施提振消费专项行动（延续而非新起）</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fef9e7;color:#b9770e;border:1.5px solid #f1c40f">◐ 一般</span></td>
+        </tr>
+        <tr data-type="措辞升降级" data-imp="重要" style="background:#fdedec">
+          <td class="id-cell" style="color:#922b21">37</td>
+          <td><span class="type-badge" style="background:#e8daef">⇅ 措辞升降级</span></td>
+          <td><span class="dir-label" style="color:#1e8449">↑ 升级</span></td>
+          <td class="change-title">服务消费独立成行动</td>
+          <td class="y2025-text">分散提及服务消费</td>
+          <td class="y2026-text">实施服务消费提质惠民行动（独立表述）</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fdedec;color:#c0392b;border:1.5px solid #e74c3c">● 重要</span></td>
+        </tr>
+        <tr data-type="新增提法" data-imp="重要" style="background:#fdedec">
+          <td class="id-cell" style="color:#922b21">38</td>
+          <td><span class="type-badge" style="background:#fdebd0">✦ 新增提法</span></td>
+          <td><span class="dir-label" style="color:#2471a3">★ 新增</span></td>
+          <td class="change-title">"城乡居民增收计划"升级</td>
+          <td class="y2025-text">多渠道促进居民增收</td>
+          <td class="y2026-text">制定实施城乡居民增收计划（上升为"计划"层级）</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fdedec;color:#c0392b;border:1.5px solid #e74c3c">● 重要</span></td>
+        </tr>
+        <tr data-type="新增提法" data-imp="一般" style="background:#fdedec">
+          <td class="id-cell" style="color:#922b21">39</td>
+          <td><span class="type-badge" style="background:#fdebd0">✦ 新增提法</span></td>
+          <td><span class="dir-label" style="color:#2471a3">★ 新增</span></td>
+          <td class="change-title">中小学春秋假</td>
+          <td class="y2025-text">无</td>
+          <td class="y2026-text">支持有条件的地方推广中小学春秋假</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fef9e7;color:#b9770e;border:1.5px solid #f1c40f">◐ 一般</span></td>
+        </tr>
+        <tr data-type="新增提法" data-imp="重要" style="background:#fdedec">
+          <td class="id-cell" style="color:#922b21">40</td>
+          <td><span class="type-badge" style="background:#fdebd0">✦ 新增提法</span></td>
+          <td><span class="dir-label" style="color:#2471a3">★ 新增</span></td>
+          <td class="change-title">1000亿财政金融协同促内需专项资金</td>
+          <td class="y2025-text">无</td>
+          <td class="y2026-text">设立1000亿元财政金融协同促内需专项资金</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fdedec;color:#c0392b;border:1.5px solid #e74c3c">● 重要</span></td>
+        </tr>
+        <tr data-type="新增提法" data-imp="一般" style="background:#fdedec">
+          <td class="id-cell" style="color:#922b21">41</td>
+          <td><span class="type-badge" style="background:#fdebd0">✦ 新增提法</span></td>
+          <td><span class="dir-label" style="color:#2471a3">★ 新增</span></td>
+          <td class="change-title">"一次性信用修复政策"</td>
+          <td class="y2025-text">无</td>
+          <td class="y2026-text">实施好一次性信用修复政策</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fef9e7;color:#b9770e;border:1.5px solid #f1c40f">◐ 一般</span></td>
+        </tr>
+        <tr data-type="量化指标" data-imp="重要" style="background:#fdedec">
+          <td class="id-cell" style="color:#922b21">42</td>
+          <td><span class="type-badge" style="background:#d6eaf8"># 量化指标</span></td>
+          <td><span class="dir-label" style="color:#c0392b">↓ 降级</span></td>
+          <td class="change-title">GDP目标首用区间</td>
+          <td class="y2025-text">5%左右</td>
+          <td class="y2026-text">4.5%—5%（首次区间表述）</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fdedec;color:#c0392b;border:1.5px solid #e74c3c">● 重要</span></td>
+        </tr>
+        <tr data-type="量化指标" data-imp="一般" style="background:#fdedec">
+          <td class="id-cell" style="color:#922b21">43</td>
+          <td><span class="type-badge" style="background:#d6eaf8"># 量化指标</span></td>
+          <td><span class="dir-label" style="color:#1e8449">↑ 升级</span></td>
+          <td class="change-title">赤字规模继续扩大</td>
+          <td class="y2025-text">赤字率4%左右，赤字规模5.66万亿</td>
+          <td class="y2026-text">赤字率4%左右，赤字规模5.89万亿（+2300亿）</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fef9e7;color:#b9770e;border:1.5px solid #f1c40f">◐ 一般</span></td>
+        </tr>
+        <tr data-type="量化指标" data-imp="一般" style="background:#fdedec">
+          <td class="id-cell" style="color:#922b21">44</td>
+          <td><span class="type-badge" style="background:#d6eaf8"># 量化指标</span></td>
+          <td><span class="dir-label" style="color:#b9770e">◆ 调整</span></td>
+          <td class="change-title">碳排放指标口径切换</td>
+          <td class="y2025-text">单位GDP能耗降低3%左右</td>
+          <td class="y2026-text">单位GDP二氧化碳排放降低3.8%左右（口径从能耗→碳排放）</td>
+          <td style="text-align:center"><span class="importance-badge" style="background:#fef9e7;color:#b9770e;border:1.5px solid #f1c40f">◐ 一般</span></td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="empty" id="emptyMsg" style="display:none">当前筛选条件下无匹配项，请调整筛选器</div>
+
+  <div class="legend">
+    <span><b>图例：</b></span>
+    <span style="color:#1e8449;font-weight:600">↑ 升级</span>
+    <span style="color:#c0392b;font-weight:600">↓ 降级</span>
+    <span style="color:#2471a3;font-weight:600">★ 新增</span>
+    <span style="color:#7f8c8d;font-weight:600">— 消失</span>
+    <span style="color:#b9770e;font-weight:600">◆ 调整</span>
+    <span style="margin-left:12px"><b>重要性：</b></span>
+    <span style="color:#c0392b;font-weight:600">● 重要</span>
+    <span style="color:#b9770e;font-weight:600">◐ 一般</span>
+    <span style="color:#7f8c8d;font-weight:600">○ 不重要</span>
+  </div>
+
+  <p class="footer">数据来源：2025年及2026年政府工作报告（非最终审议稿）· 分析由 Claude 生成</p>
+
+</div>
+
+<script>
+let currentSector = 'all';
+let currentType = 'all';
+let currentImp = 'all';
+
+function updateFilters(containerId, activeValue, attrName) {
+  const btns = document.getElementById(containerId).querySelectorAll('.filter-btn');
+  btns.forEach(btn => {
+    const val = btn.getAttribute('data-' + attrName) || btn.getAttribute('data-sector') || btn.getAttribute('data-type') || btn.getAttribute('data-imp');
+    const color = btn.getAttribute('data-color') || '#34495e';
+    if (btn.getAttribute('data-' + attrName) === activeValue || (attrName === 'sector' && btn.getAttribute('data-sector') === activeValue) || (attrName === 'type' && btn.getAttribute('data-type') === activeValue) || (attrName === 'imp' && btn.getAttribute('data-imp') === activeValue)) {
+      btn.classList.add('active');
+      btn.style.borderColor = color;
+      btn.style.background = color;
+    } else {
+      btn.classList.remove('active');
+      btn.style.borderColor = '#d5d8dc';
+      btn.style.background = '#fff';
+    }
+  });
+}
+
+function applyFilters() {
+  const sectors = document.querySelectorAll('.sector-block');
+  let anyVisible = false;
+
+  sectors.forEach(block => {
+    const sid = block.getAttribute('data-sector-id');
+    if (currentSector !== 'all' && sid !== currentSector) {
+      block.classList.add('hidden');
+      return;
+    }
+    block.classList.remove('hidden');
+
+    const rows = block.querySelectorAll('tbody tr');
+    let visibleCount = 0;
+    rows.forEach(row => {
+      const rType = row.getAttribute('data-type');
+      const rImp = row.getAttribute('data-imp');
+      const typeMatch = currentType === 'all' || rType === currentType;
+      const impMatch = currentImp === 'all' || rImp === currentImp;
+      if (typeMatch && impMatch) {
+        row.classList.remove('hidden');
+        visibleCount++;
+      } else {
+        row.classList.add('hidden');
+      }
+    });
+
+    const countEl = document.getElementById('count-' + sid);
+    if (countEl) countEl.textContent = visibleCount + ' 项';
+
+    if (visibleCount === 0) {
+      block.classList.add('hidden');
+    } else {
+      anyVisible = true;
+    }
+  });
+
+  document.getElementById('emptyMsg').style.display = anyVisible ? 'none' : 'block';
+}
+
+function filterSector(val) {
+  currentSector = val;
+  const btns = document.getElementById('sectorFilters').querySelectorAll('.filter-btn');
+  btns.forEach(btn => {
+    const bval = btn.getAttribute('data-sector');
+    const color = btn.getAttribute('data-color') || '#34495e';
+    if (bval === val) {
+      btn.classList.add('active');
+      btn.style.borderColor = color;
+      btn.style.background = color;
+    } else {
+      btn.classList.remove('active');
+      btn.style.borderColor = '#d5d8dc';
+      btn.style.background = '#fff';
+    }
+  });
+  applyFilters();
+}
+
+function filterType(val) {
+  currentType = val;
+  const btns = document.getElementById('typeFilters').querySelectorAll('.filter-btn');
+  btns.forEach(btn => {
+    const bval = btn.getAttribute('data-type');
+    if (bval === val) {
+      btn.classList.add('active');
+      btn.style.borderColor = '#34495e';
+      btn.style.background = '#34495e';
+    } else {
+      btn.classList.remove('active');
+      btn.style.borderColor = '#d5d8dc';
+      btn.style.background = '#fff';
+    }
+  });
+  applyFilters();
+}
+
+function filterImp(val) {
+  currentImp = val;
+  const btns = document.getElementById('impFilters').querySelectorAll('.filter-btn');
+  btns.forEach(btn => {
+    const bval = btn.getAttribute('data-imp');
+    const color = btn.getAttribute('data-color') || '#34495e';
+    if (bval === val) {
+      btn.classList.add('active');
+      btn.style.borderColor = color;
+      btn.style.background = color;
+    } else {
+      btn.classList.remove('active');
+      btn.style.borderColor = '#d5d8dc';
+      btn.style.background = '#fff';
+    }
+  });
+  applyFilters();
+}
+</script>
+</body>
+</html>
